@@ -38,6 +38,8 @@ jobs:
           mkdir -p /tmp/ozon-tests
           javac -encoding UTF-8 -d /tmp/ozon-tests app/src/main/java/local/ozonclean/CloseRules.java tests/CloseRulesTest.java
           java -cp /tmp/ozon-tests local.ozonclean.CloseRulesTest
+          javac -encoding UTF-8 -d /tmp/ozon-tests app/src/main/java/local/ozonclean/VisualRules.java tests/VisualRulesTest.java
+          java -cp /tmp/ozon-tests local.ozonclean.VisualRulesTest
       - name: Сборка APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
@@ -45,22 +47,22 @@ jobs:
         shell: bash
         run: |
           mkdir -p android-dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk android-dist/OzonClean-Android-1.0.0.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk android-dist/OzonClean-Android-1.0.1.apk
           cd android-dist
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify --verbose --print-certs OzonClean-Android-1.0.0.apk > verification.txt
-          "$tools/aapt" dump badging OzonClean-Android-1.0.0.apk >> verification.txt
-          "$tools/aapt" dump permissions OzonClean-Android-1.0.0.apk >> verification.txt
-          "$tools/aapt" dump xmltree OzonClean-Android-1.0.0.apk AndroidManifest.xml >> verification.txt
-          "$tools/aapt" dump xmltree OzonClean-Android-1.0.0.apk res/xml/accessibility_service.xml >> verification.txt
+          "$tools/apksigner" verify --verbose --print-certs OzonClean-Android-1.0.1.apk > verification.txt
+          "$tools/aapt" dump badging OzonClean-Android-1.0.1.apk >> verification.txt
+          "$tools/aapt" dump permissions OzonClean-Android-1.0.1.apk >> verification.txt
+          "$tools/aapt" dump xmltree OzonClean-Android-1.0.1.apk AndroidManifest.xml >> verification.txt
+          "$tools/aapt" dump xmltree OzonClean-Android-1.0.1.apk res/xml/accessibility_service.xml >> verification.txt
           if grep -q 'android.permission.INTERNET' verification.txt; then echo 'Неожиданное разрешение INTERNET'; exit 1; fi
           grep -q 'local.ozonclean' verification.txt
           grep -q 'ru.ozon.app.android' verification.txt
-          sha256sum OzonClean-Android-1.0.0.apk > OzonClean-Android-1.0.0.apk.sha256
+          sha256sum OzonClean-Android-1.0.1.apk > OzonClean-Android-1.0.1.apk.sha256
           cat verification.txt
-          cat OzonClean-Android-1.0.0.apk.sha256
+          cat OzonClean-Android-1.0.1.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: OzonClean-Android-1.0.0
+          name: OzonClean-Android-1.0.1
           path: android-dist/
           if-no-files-found: error

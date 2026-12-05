@@ -14,6 +14,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Switch;
 
 public final class MainActivity extends Activity {
     private TextView status, details;
@@ -31,9 +32,15 @@ public final class MainActivity extends Activity {
         add(layout,text("Автоматическое закрытие карточки «Поблагодарите продавца»",17,0xff364553),12);
         status=text("",20,0xff14212d);status.setTypeface(null,android.graphics.Typeface.BOLD);add(layout,status,30);
         Button settings=new Button(this);settings.setText("Открыть специальные возможности");settings.setAllCaps(false);settings.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));add(layout,settings,12);
+        prefs=getSharedPreferences(CleanService.PREFS,MODE_PRIVATE);
+        Switch visual=new Switch(this);visual.setText("Визуальное распознавание (Android 11+)");
+        visual.setChecked(prefs.getBoolean("visual",true));visual.setEnabled(android.os.Build.VERSION.SDK_INT>=30);
+        visual.setOnCheckedChangeListener((v,checked)->prefs.edit().putBoolean("visual",checked).apply());add(layout,visual,20);
         details=text("",15,0xff364553);add(layout,details,24);
-        add(layout,text("Работает только с интерфейсом Ozon. Не использует интернет, не хранит текст экрана и не нажимает по координатам. Если кнопка закрытия недоступна, пропускает карточку. Отключение - в специальных возможностях Android.",15,0xff364553),28);
-        add(layout,text("1.0.0 · экспериментальная версия",12,0xff68737e),32);
+        Button reset=new Button(this);reset.setText("Сбросить диагностику");reset.setAllCaps(false);
+        reset.setOnClickListener(v->{boolean keep=prefs.getBoolean("visual",true);prefs.edit().clear().putBoolean("visual",keep).apply();update();});add(layout,reset,12);
+        add(layout,text("Работает только в Ozon. При включенном визуальном режиме анализирует снимок экрана в памяти и нажимает распознанный крестик только после двух совпадений. Снимки не сохраняются и не передаются. Не использует интернет. Отключение - в специальных возможностях Android.",15,0xff364553),28);
+        add(layout,text("1.0.1 · экспериментальная версия",12,0xff68737e),32);
         prefs=getSharedPreferences(CleanService.PREFS,MODE_PRIVATE);setContentView(scroll);
     }
     @Override protected void onResume(){super.onResume();prefs.registerOnSharedPreferenceChangeListener(listener);update();}
@@ -48,6 +55,11 @@ public final class MainActivity extends Activity {
             }
         }
         status.setText(enabled?"Служба включена":"Служба выключена");status.setTextColor(enabled?0xff16704a:0xff9b5422);
-        details.setText("Команд закрытия: "+prefs.getInt("count",0)+"\nПоследний результат: "+prefs.getString("state","Пока нет событий."));
+        details.setText("Команд закрытия: "+prefs.getInt("count",0)
+            +"\nСобытия Ozon: "+prefs.getInt("events",0)+" · Проверки окна: "+prefs.getInt("scans",0)
+            +"\nЗаголовки Accessibility: "+prefs.getInt("titles",0)+" · Нажатия: "+prefs.getInt("nodeClicks",0)
+            +"\nКадры: "+prefs.getInt("frames",0)+" · Визуальные совпадения: "+prefs.getInt("matches",0)
+            +"\nВизуальные нажатия: "+prefs.getInt("visualClicks",0)
+            +"\n\nПоследний результат: "+prefs.getString("state","Пока нет событий."));
     }
 }
