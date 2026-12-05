@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Ozon Clean",
   "version": "1.0.1",
-  "description": "Hides only the seller thank-you card on Ozon.",
+  "description": "Автоматически скрывает блок «Поблагодарите продавца» на Ozon.",
   "content_scripts": [
     {
       "matches": [

@@ -1,9 +1,9 @@
-# Contributing
+# Участие в разработке
 
-1. Fork the repository and create a feature branch.
-2. Keep the extension in `browser/`; avoid adding broad permissions, telemetry or network requests.
-3. Add a minimal, anonymized HTML fixture or regression test for behavior changes.
-4. Run both test scripts and `python tools/build.py` as described in the README.
-5. Update `CHANGELOG.md` and the manifest version for a new extension release, then open a pull request.
+1. Создайте копию репозитория (fork) и отдельную ветку для изменений.
+2. Храните исходники расширения в папке `browser/`. Не добавляйте избыточные разрешения, телеметрию или сетевые запросы.
+3. При изменении поведения добавьте минимальный обезличенный пример HTML или тест на воспроизведение проблемы.
+4. Запустите оба тестовых скрипта и `python tools/build.py` по инструкции в README.
+5. Для новой версии обновите `CHANGELOG.md` и номер версии в манифесте, затем создайте запрос на включение изменений (pull request).
 
-For rendering bugs, include the extension version, browser/version, steps to reproduce and the relevant anonymized DOM structure, including the outer wrapper and siblings. Do not include real account data.
+В сообщении об ошибке укажите версию расширения, браузер и его версию, шаги воспроизведения и обезличенную HTML-разметку внешнего контейнера и соседних элементов. Не публикуйте данные реальной учетной записи.

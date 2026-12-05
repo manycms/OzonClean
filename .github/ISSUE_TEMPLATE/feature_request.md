@@ -1,8 +1,8 @@
 ---
-name: Feature request / Предложение
-about: Suggest an improvement
+name: Предложение
+about: Предложить улучшение расширения
 ---
 
-**Problem / Проблема:**
+**Описание проблемы:**
 
-**Proposed change / Предложение:**
+**Предлагаемое изменение:**

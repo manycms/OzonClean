@@ -1,9 +1,9 @@
-# Security and privacy
+# Безопасность и конфиденциальность
 
-OzonClean is a local content script, restricted by its manifest to HTTPS pages on ozon.ru and its subdomains. It has no background service worker, analytics, external scripts or network requests of its own. It does not persist data, access credentials, click controls or submit reviews.
+OzonClean работает локально. Манифест ограничивает выполнение скрипта HTTPS-страницами ozon.ru и его поддоменов. Расширение не использует фоновый процесс, аналитику, внешние скрипты или собственные сетевые запросы. Оно не сохраняет данные, не получает учетные данные, не нажимает кнопки и не отправляет отзывы.
 
-The content script has access to the page DOM on these hosts. It checks the card heading and structure and marks matching containers for CSS hiding. If unrelated elements disappear, disable the extension and reload the page.
+Скрипт имеет доступ к DOM страниц указанных сайтов. Он проверяет заголовок и структуру карточки и помечает подходящие контейнеры для скрытия с помощью CSS. Если пропали посторонние элементы, отключите расширение и обновите страницу.
 
-Use private vulnerability reporting if available, or open a GitHub issue with a non-sensitive description. Never post account identifiers, cookies, authorization headers, order numbers, addresses or private screenshots.
+Для сообщения об уязвимости используйте приватный канал GitHub, если он доступен. Для обычных ошибок создайте задачу в разделе Issues, не публикуя конфиденциальные данные. Никогда не прикладывайте идентификаторы учетной записи, файлы cookie, заголовки авторизации, номера заказов, адреса или необезличенные скриншоты.
 
-OzonClean is independent and not affiliated with Ozon.
+OzonClean - независимый проект, не связанный с Ozon.

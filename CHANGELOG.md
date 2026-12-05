@@ -1,13 +1,14 @@
-# Changelog / История изменений
+# История изменений
 
-## [1.0.1] - 2026-12-05
+## 1.0.1 - 5 декабря 2026 года
 
-- Hide exclusive outer wrappers as well as the seller thank-you card, removing the empty framed area.
-- Reconcile hidden wrappers when an unrelated sibling appears or a card is reused.
-- Add regression coverage for fixed-height shells, shared containers and page landmarks.
+- Скрывается не только карточка, но и ее внешняя оболочка, если она не содержит других элементов интерфейса. Это устраняет пустую рамку и лишнее пространство.
+- При повторном использовании контейнера или появлении соседнего виджета восстанавливается видимость оболочки.
+- Добавлены проверки контейнеров с фиксированной минимальной высотой, общих оболочек и основных элементов страницы.
+- Документация и описание расширения переведены на русский язык.
 
-## [1.0.0] - 2026-12-05
+## 1.0.0 - 5 декабря 2026 года
 
-- Initial Manifest V3 extension for Ozon.
-- Exact title and structural detection, dynamic DOM monitoring and a class-independent fallback.
-- Local-only cosmetic filtering; no review submission or network requests.
+- Первая версия расширения для Ozon на Manifest V3.
+- Распознавание по заголовку и структуре карточки, отслеживание динамического изменения страницы и резервная проверка при смене CSS-классов.
+- Локальное скрытие без отправки отзывов или сетевых запросов.

@@ -1,18 +1,18 @@
 ---
-name: Bug report / Ошибка
-about: Report a hiding or layout problem
+name: Сообщение об ошибке
+about: Сообщить о проблеме со скрытием блока или отображением страницы
 ---
 
-**OzonClean version / Версия:**
+**Версия OzonClean:**
 
-**Browser and version / Браузер и версия:**
+**Браузер и его версия:**
 
-**Steps / Шаги воспроизведения:**
+**Шаги воспроизведения:**
 
-**Expected / Ожидалось:**
+**Ожидаемый результат:**
 
-**Actual / Фактический результат:**
+**Фактический результат:**
 
-**Anonymized HTML or screenshot / Обезличенный HTML или скриншот:**
+**Обезличенная HTML-разметка или скриншот:**
 
-Remove cookies, tokens, order numbers and personal data.
+Удалите файлы cookie, токены, номера заказов и персональные данные перед публикацией.

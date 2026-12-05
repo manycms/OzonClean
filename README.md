@@ -1,45 +1,54 @@
-<p align="center"><img src="assets/ozonclean.svg" width="96" alt="OzonClean logo"></p>
-<h1 align="center">OzonClean</h1>
-<p align="center"><b>Remove the seller thank-you prompt from Ozon.</b><br>No empty card, no extra clicks.</p>
 <p align="center">
-  <a href="https://github.com/manycms/OzonClean/releases"><img alt="Version" src="https://img.shields.io/badge/version-1.0.1-blue"></a>
-  <a href="https://github.com/manycms/OzonClean/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/manycms/OzonClean"></a>
-  <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-blue">
-  <img alt="Chrome and Edge" src="https://img.shields.io/badge/browser-Chrome%20%7C%20Edge-4285F4">
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+  <img src="assets/ozonclean.svg" width="96" alt="Логотип OzonClean">
 </p>
-<p align="center"><a href="https://github.com/manycms/OzonClean/archive/refs/heads/main.zip"><b>Download source ZIP</b></a> · <a href="#install">Install</a> · <a href="README.ru.md">Русский</a></p>
+<h1 align="center">OzonClean</h1>
+<p align="center"><b>Убирает блок «Поблагодарите продавца» на Ozon.</b><br>Без лишних нажатий и пустого окна.</p>
+<p align="center">
+  <a href="https://github.com/manycms/OzonClean/releases/latest"><img alt="Последний релиз" src="https://img.shields.io/github/v/release/manycms/OzonClean?label=релиз"></a>
+  <a href="https://github.com/manycms/OzonClean/releases"><img alt="Скачивания" src="https://img.shields.io/github/downloads/manycms/OzonClean/total?label=скачивания"></a>
+  <a href="https://github.com/manycms/OzonClean/stargazers"><img alt="Звезды" src="https://img.shields.io/github/stars/manycms/OzonClean?label=звезды"></a>
+  <img alt="Браузеры Chrome и Edge" src="https://img.shields.io/badge/браузеры-Chrome%20%7C%20Edge-4285F4">
+  <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/лицензия-MIT-green"></a>
+</p>
+<p align="center"><a href="https://github.com/manycms/OzonClean/releases/latest"><b>Скачать расширение</b></a> · <a href="#установка">Установка</a> · <a href="CHANGELOG.md">История изменений</a></p>
 
-## Why OzonClean?
+## Зачем OzonClean?
 
-Ozon can repeatedly display the “Поблагодарите продавца” (Thank the seller) card. Install OzonClean once instead of closing it manually. It hides the recognized prompt without submitting a review or changing your order.
+На сайте Ozon регулярно появляется карточка «Поблагодарите продавца». Вместо того чтобы каждый раз закрывать ее вручную, достаточно один раз установить OzonClean. Расширение автоматически скрывает распознанную карточку, не оставляя отзыв и не меняя заказ.
 
-## Features
+<p align="center"><img src="screenshots/before-redacted.webp" alt="Блок «Поблагодарите продавца» на Ozon до скрытия" width="534"></p>
+<p align="center"><sub>Реальный скриншот блока до установки расширения. Изображение и название товара скрыты.</sub></p>
 
-- Exact Russian heading and structural detection, with a fallback for changed CSS classes.
-- Dynamic monitoring as you navigate Ozon.
-- Collapse exclusive outer wrappers to avoid empty framed cards.
-- Restore wrappers when reused or when a neighboring widget appears.
-- Restricted to HTTPS pages at ozon.ru and its subdomains.
+## Возможности
 
-## Install
+- Автоматическое скрытие карточки по точному заголовку и структуре.
+- Обработка динамической загрузки и повторного появления.
+- Скрытие внешних контейнеров, относящихся только к карточке, чтобы не оставалось пустое окно.
+- Восстановление оболочки при появлении другого виджета.
+- Работа только на HTTPS-страницах ozon.ru и его поддоменах.
+- Не требует настройки, регистрации, API-ключей или сторонних блокировщиков.
 
-1. Download the [source ZIP](https://github.com/manycms/OzonClean/archive/refs/heads/main.zip) or a packaged ZIP from [Releases](https://github.com/manycms/OzonClean/releases) if available.
-2. Extract into a permanent folder. For the source ZIP, locate the browser/ subfolder.
-3. Open `chrome://extensions/` or `edge://extensions/`, enable Developer mode and select Load unpacked.
-4. Choose the folder containing manifest.json and reload Ozon.
+## Установка
 
-No build, account, API token or configuration is required. To update a manually installed copy, replace its files, reload the extension and refresh Ozon. Disable or remove OzonClean and refresh the page to restore the normal interface.
+1. Скачайте архив расширения `OzonClean-1.0.1-chrome.zip` в разделе [Релизы](https://github.com/manycms/OzonClean/releases/latest).
+2. Распакуйте архив в постоянную папку.
+3. Откройте `chrome://extensions/` в Chrome или `edge://extensions/` в Edge.
+4. Включите режим разработчика, нажмите «Загрузить распакованное расширение» и выберите папку с файлом manifest.json.
+5. Обновите открытую страницу Ozon.
 
-**Requirements:** Chromium-based desktop browser with Manifest V3 and unpacked extension support. Not an Android/iOS native-app modification. Not published in Chrome Web Store.
+Можно также [скачать исходники](https://github.com/manycms/OzonClean/archive/refs/heads/main.zip) и установить расширение прямо из папки `browser/`.
 
-## Privacy and safety
+**Обновление:** замените файлы в папке установленного расширения, нажмите кнопку обновления OzonClean на странице расширений браузера и обновите сайт Ozon. Для возврата обычного интерфейса отключите или удалите расширение и обновите страницу.
 
-The extension runs locally and changes only DOM visibility. It does not send requests, collect analytics, store personal data, submit ratings, click buttons or modify orders. Independent project, not affiliated with Ozon. See [SECURITY.md](SECURITY.md).
+**Требования:** настольный браузер на Chromium с поддержкой Manifest V3 и распакованных расширений. Не предназначено для нативного приложения Ozon на Android или iOS. Расширение не опубликовано в Chrome Web Store.
 
-## Tests and build
+## Конфиденциальность
 
-Tests use synthetic markup in Chromium. The real authenticated Ozon interface has not been verified by the maintainer; Ozon may change its markup and require an update.
+Все операции выполняются локально. OzonClean не отправляет собственные сетевые запросы, не собирает статистику, не хранит персональные данные, не выставляет оценки и не меняет заказы. Это независимый проект, не официальный продукт Ozon. Подробнее в [политике безопасности](SECURITY.md).
+
+## Тестирование и сборка
+
+Тесты в Chromium используют демонстрационную HTML-разметку. Работа на реальном авторизованном Ozon не проверена разработчиком; при изменении разметки сайта может потребоваться обновление.
 
 ```sh
 python -m pip install -r requirements-dev.txt
@@ -49,8 +58,8 @@ python tests/test-shell.py
 python tools/build.py
 ```
 
-Set CHROMIUM_PATH to an existing Chromium executable to use a system browser. The release ZIP and SHA-256 checksum are written to dist/.
+Для системного Chromium задайте переменную `CHROMIUM_PATH`. Архив и контрольная сумма SHA-256 появятся в `dist/`. Автоматическая сборка и проверки доступны в [GitHub Actions](https://github.com/manycms/OzonClean/actions).
 
-[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+[История изменений](CHANGELOG.md) · [Участие в разработке](CONTRIBUTING.md) · [Безопасность](SECURITY.md) · [Лицензия MIT](LICENSE)
 
-If OzonClean is useful to you, a star helps others find it.
+Если расширение оказалось полезным, поставьте звезду репозиторию.

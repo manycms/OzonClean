@@ -1,20 +1,40 @@
-name: Publish extension release
+name: Публикация релиза
 on:
   push:
+    branches: ['main']
+    paths:
+      - 'browser/manifest.json'
+      - '.github/workflows/release.yml'
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ozonclean-release
+  cancel-in-progress: false
 jobs:
   package:
-    runs-on: ubuntu-latest
+    name: Проверка и сборка архива
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate tag
+      - name: Проверка версии
+        id: version
+        shell: bash
         run: |
-          python -c 'import json, os; assert os.environ["GITHUB_REF_NAME"] == "v" + json.load(open("browser/manifest.json"))["version"], "Tag must match manifest version"'
+          tag="v$(python -c 'import json; print(json.load(open("browser/manifest.json"))["version"])')"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "Тег должен соответствовать версии манифеста"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
       - run: python tests/test-browser.py
@@ -23,19 +43,31 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: release-files
-          path: dist/*
+          path: |
+            dist/*
+            RELEASE_NOTES.md
           if-no-files-found: error
   publish:
+    name: Публикация на GitHub
     needs: package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: release-files
-          path: dist
-      - name: Publish GitHub release
+          path: package
+      - name: Публикация релиза
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "OzonClean $GITHUB_REF_NAME" --generate-notes
+          RELEASE_TAG: ${{ needs.package.outputs.tag }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Релиз уже опубликован; файлы существующего релиза не изменяются."
+            exit 0
+          fi
+          cd package/dist
+          sha256sum -c *.zip.sha256
+          gh release create "$RELEASE_TAG" ./*.zip ./*.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "OzonClean $RELEASE_TAG" --notes-file ../RELEASE_NOTES.md
