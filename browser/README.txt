@@ -1,4 +1,4 @@
-OzonClean 1.1.0
+OzonClean 1.1.1
 
 Установка в Chrome / Edge:
 1. Распакуйте ZIP в постоянную папку.

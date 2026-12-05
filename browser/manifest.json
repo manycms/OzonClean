@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OzonClean",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Автоматически скрывает блок «Поблагодарите продавца» на Ozon. Управление и локальная статистика.",
   "content_scripts": [
     {

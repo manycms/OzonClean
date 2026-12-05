@@ -1,0 +1,70 @@
+name: Сборка Android APK
+on:
+  push:
+    branches: ['android-build']
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Сборка и проверка APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Подготовка Android SDK
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+      - name: Проверка правил распознавания
+        working-directory: android
+        run: |
+          mkdir -p /tmp/ozon-tests
+          javac -encoding UTF-8 -d /tmp/ozon-tests app/src/main/java/local/ozonclean/CloseRules.java tests/CloseRulesTest.java
+          java -cp /tmp/ozon-tests local.ozonclean.CloseRulesTest
+          javac -encoding UTF-8 -d /tmp/ozon-tests app/src/main/java/local/ozonclean/VisualRules.java tests/VisualRulesTest.java
+          java -cp /tmp/ozon-tests local.ozonclean.VisualRulesTest
+          javac -encoding UTF-8 -d /tmp/ozon-tests app/src/main/java/local/ozonclean/ScanTiming.java tests/ScanTimingTest.java
+          java -cp /tmp/ozon-tests local.ozonclean.ScanTimingTest
+      - name: Сборка APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+      - name: Проверка APK
+        shell: bash
+        run: |
+          mkdir -p android-dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk android-dist/OzonClean-Android-1.0.3.apk
+          cd android-dist
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose --print-certs OzonClean-Android-1.0.3.apk > verification.txt
+          "$tools/aapt" dump badging OzonClean-Android-1.0.3.apk >> verification.txt
+          "$tools/aapt" dump permissions OzonClean-Android-1.0.3.apk >> verification.txt
+          "$tools/aapt" dump xmltree OzonClean-Android-1.0.3.apk AndroidManifest.xml >> verification.txt
+          "$tools/aapt" dump xmltree OzonClean-Android-1.0.3.apk res/xml/accessibility_service.xml >> verification.txt
+          if grep -q 'android.permission.INTERNET' verification.txt; then echo 'Неожиданное разрешение INTERNET'; exit 1; fi
+          grep -q 'local.ozonclean' verification.txt
+          grep -q 'ru.ozon.app.android' verification.txt
+          sha256sum OzonClean-Android-1.0.3.apk > OzonClean-Android-1.0.3.apk.sha256
+          cat verification.txt
+          cat OzonClean-Android-1.0.3.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OzonClean-Android-1.0.3
+          path: android-dist/
+          if-no-files-found: error

@@ -1,20 +1,22 @@
-name: Публикация релиза
+name: Публикация релиза Chrome и Android
 on:
   push:
     branches: ['main']
     paths:
       - 'browser/manifest.json'
       - '.github/workflows/release.yml'
+      - '.github/android-release.json'
     tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: ozonclean-release
   cancel-in-progress: false
 jobs:
   package:
-    name: Проверка и сборка архива
+    name: Проверка Chrome и подготовка Android
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.version.outputs.tag }}
@@ -41,6 +43,28 @@ jobs:
       - run: python tests/test-shell.py
       - run: python tests/test-extension.py
       - run: python tools/build.py
+      - name: Получение проверенного Android APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, pathlib, re, subprocess
+          config = json.loads(pathlib.Path('.github/android-release.json').read_text())
+          assert subprocess.check_output(['git','rev-parse','HEAD:android'], text=True).strip() == config['source_tree'], 'Android source changed: update verified artifact configuration'
+          gradle = pathlib.Path('android/app/build.gradle').read_text()
+          assert re.search(r"versionName\s+['\"]" + re.escape(config['version']) + r"['\"]", gradle), 'Android version mismatch'
+          run = json.loads(subprocess.check_output(['gh','run','view',str(config['run_id']),'--json','conclusion,headSha'], text=True))
+          assert run['conclusion'] == 'success', 'Android build is not successful'
+          subprocess.run(['gh','run','download',str(config['run_id']),'--name',config['artifact'],'--dir','android-package'], check=True)
+          import hashlib, shutil
+          apk = pathlib.Path('android-package') / (config['artifact'] + '.apk')
+          assert hashlib.sha256(apk.read_bytes()).hexdigest() == config['apk_sha256'], 'APK checksum mismatch'
+          for path in (apk, apk.with_suffix('.apk.sha256')):
+              shutil.copy2(path, 'dist')
+          shutil.copy2('android-package/verification.txt', 'dist/Android-verification.txt')
+          PY
+          (cd dist && sha256sum -c *.apk.sha256)
       - uses: actions/upload-artifact@v4
         with:
           name: release-files
@@ -70,5 +94,5 @@ jobs:
             exit 0
           fi
           cd package/dist
-          sha256sum -c *.zip.sha256
-          gh release create "$RELEASE_TAG" ./*.zip ./*.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "OzonClean $RELEASE_TAG" --notes-file ../RELEASE_NOTES.md
+          sha256sum -c *.zip.sha256 *.apk.sha256
+          gh release create "$RELEASE_TAG" ./*.zip ./*.zip.sha256 ./*.apk ./*.apk.sha256 ./Android-verification.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "OzonClean $RELEASE_TAG" --notes-file ../RELEASE_NOTES.md
