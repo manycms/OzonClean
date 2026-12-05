@@ -7,6 +7,17 @@
   const HEADINGS = 'span,h1,h2,h3,h4,h5,h6,[role="heading"],div[class*="Headline"]';
   const BUTTONS = 'button,[role="button"]';
   const cards = new Set();
+  const counted = new WeakSet();
+  const api = typeof chrome !== 'undefined' && chrome.runtime?.id && chrome.storage?.local ? chrome : null;
+  let enabled = !api, initialized = !api, lastReported = -1, lastEnabled;
+  let pageTotal = 0;
+  function report(added=0) {
+    if (!api || !initialized) return;
+    const current = enabled ? cards.size : 0;
+    if (!added && current === lastReported && enabled === lastEnabled) return;
+    lastReported = current; lastEnabled = enabled;
+    api.runtime.sendMessage({type:'ozonclean:state',current,added,enabled}).catch(()=>{});
+  }
   const hiddenTargets = new Set();
   const BOUNDARY = 'html,body,main,header,footer,nav,aside,[role="main"],[role="navigation"],[role="banner"],[role="contentinfo"],#app,#root,#__nuxt,#__next,#__app,#layout';
   const INERT = 'script,style,template,link,meta,noscript';
@@ -70,6 +81,8 @@
     if (card) cards.add(card);
   }
   function reconcile() {
+    if (!enabled) return;
+    let added=0;
     const targets = new Set();
     for (const card of cards) {
       if (!card.isConnected || ![...card.querySelectorAll(HEADINGS)].some(t => findCard(t) === card)) {
@@ -77,6 +90,7 @@
         continue;
       }
       targets.add(findShell(card));
+      if (!counted.has(card)) { counted.add(card); added++; pageTotal++; }
     }
     // Restore a former shell if a neighboring element is inserted into it,
     // or if the SPA reuses it for other content. Mark only the new target.
@@ -92,6 +106,7 @@
         hiddenTargets.add(target);
       }
     }
+    report(added);
   }
   function scan(root) {
     if (!root || !root.querySelectorAll) return;
@@ -115,6 +130,7 @@
   }
   function flush() {
     scheduled = false;
+    if (!enabled) { pending.clear(); return; }
     const roots = [...pending]; pending.clear();
     for (const root of roots) {
       if (root !== document && !root.isConnected) continue;
@@ -124,6 +140,7 @@
     reconcile();
   }
   const observer = new MutationObserver(records => {
+    if (!enabled) return;
     for (const record of records) {
       if (record.type === 'childList') {
         queue(record.target);
@@ -134,6 +151,25 @@
   });
   observer.observe(document, {subtree:true, childList:true, characterData:true, attributes:true,
     attributeFilter:['class','role','aria-label','title','id','aria-hidden','data-widget','tabindex','contenteditable']});
-  scan(document);
-  reconcile();
+  function setEnabled(value) {
+    const next = value !== false;
+    if (initialized && next === enabled) return;
+    initialized = true; enabled = next;
+    if (enabled) { scan(document); reconcile(); }
+    else {
+      for (const target of hiddenTargets) target.removeAttribute(MARK);
+      hiddenTargets.clear(); cards.clear(); pending.clear(); report();
+    }
+  }
+  if (api) {
+    let changed = false;
+    api.storage.onChanged.addListener((changes,area)=>{
+      if (area==='local' && changes.enabled) { changed=true; setEnabled(changes.enabled.newValue); }
+    });
+    api.runtime.onMessage.addListener((message,sender,reply)=>{
+      if (message?.type==='ozonclean:getPage') reply({enabled,initialized,current:enabled?cards.size:0,pageTotal});
+    });
+    api.storage.local.get({enabled:true}).then(data=>{if(!changed)setEnabled(data.enabled);})
+      .catch(()=>{if(!changed)setEnabled(true);});
+  } else { scan(document); reconcile(); }
 })();

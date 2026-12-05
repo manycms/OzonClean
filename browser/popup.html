@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OzonClean</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><img src="icons/icon48.png" width="44" height="44" alt=""><div><h1>OzonClean</h1><p>Ozon без лишних карточек</p></div></header>
+<main>
+<section class="panel control"><div><h2>Скрывать блок</h2><p>«Поблагодарите продавца»</p></div><label class="switch" title="Включить или отключить фильтр"><input id="enabled" type="checkbox" aria-label="Скрывать блок" disabled><span></span></label></section>
+<p id="status" role="status" class="status">Проверяем состояние…</p>
+<section class="numbers" aria-label="Статистика"><div class="panel"><span class="num" id="current">–</span><span class="label">Скрыто на странице</span></div><div class="panel"><span class="num" id="total">–</span><span class="label">Всего скрыто</span></div></section>
+<p class="note">Статистика и настройки хранятся только в браузере. Расширение не отправляет отзывы и не передает данные.</p>
+<button id="reset" type="button" class="quiet">Сбросить общий счетчик</button>
+</main><footer><span id="version"></span><a href="https://github.com/manycms/OzonClean" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+<script src="popup.js"></script></body></html>

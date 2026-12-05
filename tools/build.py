@@ -8,7 +8,12 @@ root = Path(__file__).resolve().parents[1]
 source = root / 'browser'
 manifest = json.loads((source / 'manifest.json').read_text(encoding='utf-8'))
 assert manifest['manifest_version'] == 3
-files = ['manifest.json', 'hide.js', 'hide.css', 'README.txt']
+files = ['manifest.json', 'hide.js', 'hide.css', 'README.txt', 'background.js', 'popup.html', 'popup.css', 'popup.js'] + sorted(set(manifest['icons'].values()))
+for size, icon in manifest['icons'].items():
+    import struct
+    data = (source / icon).read_bytes()
+    assert data[:8] == b'\x89PNG\r\n\x1a\n'
+    assert struct.unpack('>II', data[16:24]) == (int(size), int(size)), icon
 for item in files:
     assert (source / item).is_file(), item
 out = root / 'dist'
