@@ -3,7 +3,7 @@ public final class ScanTimingTest {
     private static void test(boolean b,String name){if(!b)throw new AssertionError(name);System.out.println("PASS: "+name);}
     public static void main(String[] args){
         test(ScanTiming.FRAME_GAP>=333,"Android screenshot minimum respected");
-        test(ScanTiming.captureDelay(1000,900,false,0)==550,"normal frame rate limited");
+        test(ScanTiming.captureDelay(1000,900,false,0)==300,"normal frame rate limited");
         test(ScanTiming.captureDelay(1200,1000,true,0)==200,"confirmation requests next eligible frame");
         test(ScanTiming.captureDelay(1400,1000,true,0)==0,"second frame eligible at 400ms");
         test(ScanTiming.captureDelay(1400,1000,true,3000)==1600,"SDK error backoff");

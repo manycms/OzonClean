@@ -68,6 +68,7 @@ public final class CleanService extends AccessibilityService {
         alive=false;flushCounters();handler.removeCallbacksAndMessages(null);
         worker.shutdownNow();super.onDestroy();
     }
+    private void metric(String key,long value){getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(key,(int)Math.min(Integer.MAX_VALUE,Math.max(0,value))).apply();}
     private void bump(String key){
         counters.put(key,counters.getOrDefault(key,0)+1);
         if(!flushScheduled){flushScheduled=true;handler.postDelayed(flush,500);}
@@ -258,14 +259,16 @@ public final class CleanService extends AccessibilityService {
         try{
             takeScreenshot(Display.DEFAULT_DISPLAY,getMainExecutor(),new TakeScreenshotCallback(){
                 @Override public void onFailure(int error){
-                    captureBusy=false;prior=null;
-                    captureBackoffUntil=SystemClock.uptimeMillis()+ScanTiming.CAPTURE_BACKOFF;
+                    captureBusy=false;prior=null;bump("captureErrors");metric("captureErrorCode",error);
+                    long retry=error==ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT?ScanTiming.RATE_RETRY:ScanTiming.CAPTURE_BACKOFF;
+                    captureBackoffUntil=SystemClock.uptimeMillis()+retry;
                     if(alive&&active(window,null)){
                         state("Захват экрана недоступен. Код Android: "+error,false);
-                        requestScan(ScanTiming.CAPTURE_BACKOFF);
+                        requestScan(retry);
                     }
                 }
                 @Override public void onSuccess(ScreenshotResult result){
+                    metric("captureMs",SystemClock.uptimeMillis()-now);
                     HardwareBuffer buffer=result.getHardwareBuffer();
                     Bitmap hardware=null,copy=null,scaled=null;
                     boolean submitted=false;
@@ -277,18 +280,19 @@ public final class CleanService extends AccessibilityService {
                         if(Math.abs(ow/(double)oh-size.x/(double)size.y)>.025)return;
                         copy=hardware.copy(Bitmap.Config.ARGB_8888,false);
                         if(copy==null)return;
-                        int w=Math.min(926,ow),h=Math.round(oh*w/(float)ow);
+                        int w=Math.min(720,ow),h=Math.round(oh*w/(float)ow);
                         scaled=(w==ow&&h==oh)?copy:Bitmap.createScaledBitmap(copy,w,h,true);
                         int[] pixels=new int[w*h];
                         scaled.getPixels(pixels,0,w,0,0,w,h);
                         bump("frames");
                         worker.execute(()->{
+                            long began=SystemClock.uptimeMillis();
                             VisualRules.Match match=null;boolean failed=false;
                             try{match=VisualRules.find(pixels,w,h);}catch(RuntimeException e){failed=true;}
                             finally{java.util.Arrays.fill(pixels,0);}
-                            final VisualRules.Match found=match;final boolean bad=failed;
+                            final VisualRules.Match found=match;final boolean bad=failed;final long elapsed=SystemClock.uptimeMillis()-began;
                             handler.post(()->{
-                                captureBusy=false;
+                                captureBusy=false;metric("analysisMs",elapsed);
                                 if(bad){prior=null;state("Ошибка распознавания кадра.",false);requestScan(ScanTiming.CAPTURE_BACKOFF);}
                                 else handleVisual(window,size,now,found);
                             });
@@ -346,6 +350,7 @@ public final class CleanService extends AccessibilityService {
         prior=null;
         Point tap=new Point(Math.round(match.x*size.x/(float)match.w),Math.round(match.y*size.y/(float)match.h));
         if(!active(window,tap)){state("Нажатие отменено: другое окно перекрывает крестик.",false);return;}
+        metric("closeMs",now-priorTime);
         lastAttempt=now;blocked=match;gesturePending=true;
         Path path=new Path();path.moveTo(tap.x,tap.y);
         GestureDescription g=new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(path,0,60)).build();
